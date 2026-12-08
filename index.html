@@ -156,9 +156,9 @@ svg text{font-family:Montserrat,Arial,sans-serif}
 // Enquanto apiKey estiver vazio, o sistema roda em MODO DEMONSTRAÇÃO (dados fictícios, só neste navegador).
 // Para treinar sem mexer nos dados reais, abra o endereço com ?demo no final.
 const FIREBASE_CONFIG = { apiKey: "", authDomain: "", projectId: "", storageBucket: "", messagingSenderId: "", appId: "" };
-const VERSAO_APP = "2026.12.08-3";
+const VERSAO_APP = "2026.12.08-4";
 // Usuários do MODO DEMONSTRAÇÃO (versão de teste). No uso real, cada pessoa entra com e-mail e senha do Firebase.
-const DEMO_LOGIN = {
+const DEMO_LOGIN_PADRAO = {
   vinicius: ["admin", "admin123"], rh: ["rh", "rh123"], diretoria: ["gestao", "gestao123"],
   messias: ["ger-messias", "gerente123"], maria: ["ger-maria", "gerente123"], felipe: ["ger-felipe", "gerente123"],
   david: ["lid-david", "lider123"], lucas: ["lid-lucas", "lider123"], zezinho: ["lid-zezinho", "lider123"], francisco: ["lid-francisco", "lider123"],
@@ -388,6 +388,7 @@ const Store = {
   }
 };
 
+const demoLogin = () => (S && S.demoLogin) || DEMO_LOGIN_PADRAO;
 /* ---------- estado da tela ---------- */
 let aba = "painel", sub = {}, mes = null, filtro = { setor: "", busca: "", st: "" }, mostrarRS = false, cache = {};
 const P = () => Store.perfil, perf = () => P().perfil;
@@ -402,6 +403,7 @@ const limpar = () => { cache = {}; };
 const ciclo = (m = mes) => S.ciclos.find(c => c.id === m) || { id: m, status: "aberto" };
 const CICLO_ST = { aberto: ["Em acompanhamento · provisório", "#C99A00"], consolidado: ["Consolidado pelo RH · aguardando Gestão", "#2563EB"], oficial: ["Resultado oficial", "#3BB072"] };
 const F = mat => S.funcionarios.find(f => f.mat === +mat);
+const admTxt = f => f.admInformada === false ? "não informada" : br(f.adm);
 const fecha = m => ciclo(m).status === "oficial";
 const valorRS = v => pode("verRS") && mostrarRS ? brl(v) : `<span class="oculto">R$ 000.000</span>`;
 
@@ -486,7 +488,7 @@ function ficha(mat) {
   const hist = Motor.meses(S.config.params.ano).filter(m => m <= HOJE().slice(0, 7)).map(m => ({ m, r: calc(m).rows.find(x => x.mat === f.mat) }));
   const pil = r ? [["Conduta e Conformidade", r.C], ["Avaliação da Liderança", r.L], ["Desempenho Individual", r.D], ["Resultado do Setor", r.S], ["Diferencial", r.F]] : [];
   const aud = S.auditoria.filter(a => String(a.ref || "").startsWith(f.mat + " ") || String(a.ref || "").includes(f.nome)).slice(0, 8);
-  abrirModal(esc(f.nome), `<p class="muted">${f.mat} · ${esc(f.setor)} · ${esc(f.cargo)} · admissão ${br(f.adm)}${f.desl ? ` · <b style="color:var(--vermelho)">desligado em ${br(f.desl)}</b>` : ""}</p>
+  abrirModal(esc(f.nome), `<p class="muted">${f.teste ? pill("Funcionário fictício de teste", "#D97706") + " " : ""}${f.mat} · ${esc(f.setor)} · ${esc(f.cargo)} · admissão ${admTxt(f)}${f.desl ? ` · <b style="color:var(--vermelho)">desligado em ${br(f.desl)}</b>` : ""}</p>
    ${r ? `<div class="card"><div class="acts" style="justify-content:space-between"><h3 style="margin:0">${ml(mes)}</h3>${sit(r)}</div>
      ${pil.map(([n, v]) => `<div class="pil"><span>${n}</span>${barra(v)}<b class="n">${v}/100</b></div>`).join("")}
      <div class="pil"><span>Pontos extras</span><span class="muted" style="margin:0">só desempate, até ${S.config.params.limExtra}</span><b class="n">+${r.X}</b></div>
@@ -516,7 +518,7 @@ function vFunc() {
     <label>Status<select data-f="st"><option value="">Todos</option><option ${filtro.st === "Ativo" ? "selected" : ""}>Ativo</option><option ${filtro.st === "Desligado" ? "selected" : ""}>Desligado</option></select></label></div>
     <span class="muted">${l.length} funcionários · Vila Romana</span></div>
    <div class="card scroll" style="padding:0"><table><thead><tr><th class="n">Matrícula</th><th>Nome</th><th>Setor</th><th>Cargo</th><th>Admissão</th><th>Status</th><th>Responsável</th><th>Participação (${mc(ref)})</th></tr></thead><tbody>
-   ${l.map(f => { const r = R.rows.find(x => x.mat === f.mat); return `<tr data-act="ficha" data-mat="${f.mat}"><td class="n">${f.mat}</td><td><b>${esc(f.nome)}</b></td><td>${esc(f.setor)}</td><td>${esc(f.cargo)}</td><td>${br(f.adm)}</td><td>${f.desl ? pill("Desligado", "#6B7280") : pill("Ativo", "#3BB072")}</td><td>${esc(lider(f.setor))}</td><td>${r ? (r.el ? pill("Elegível", "#3BB072") : pill(r.mot, "#D93025")) : pill("Não elegível", "#6B7280")}</td></tr>`; }).join("")}
+   ${l.map(f => { const r = R.rows.find(x => x.mat === f.mat); return `<tr data-act="ficha" data-mat="${f.mat}"><td class="n">${f.mat}</td><td><b>${esc(f.nome)}</b></td><td>${esc(f.setor)}</td><td>${esc(f.cargo)}</td><td>${admTxt(f)}</td><td>${f.desl ? pill("Desligado", "#6B7280") : pill("Ativo", "#3BB072")}</td><td>${esc(lider(f.setor))}</td><td>${r ? (r.el ? pill("Elegível", "#3BB072") : pill(r.mot, "#D93025")) : pill("Não elegível", "#6B7280")}</td></tr>`; }).join("")}
    </tbody></table></div>`;
 }
 
@@ -760,7 +762,7 @@ function vAdmin() {
 const ROTEIRO = [
   ["Gestão: diretoria / gestao123", "Abra o <b>Painel</b>: dezembro está em acompanhamento (provisório). Troque a <b>Competência</b> para novembro e veja o resultado oficial."],
   ["Gestão / Diretoria", "Em <b>Classificação</b>, veja o ranking por setor, o ranking geral, os cinco pilares de um funcionário e a <b>Evolução diária</b> de dezembro."],
-  ["Líder: david / lider123 (Açougue)", "Em <b>Questionário</b>, responda as 8 perguntas de um funcionário. Depois, em <b>Avaliações</b>, preencha Desempenho e Diferencial e clique em <b>Concluir avaliação</b>."],
+  ["Líder: david / lider123 (Açougue e Peixaria)", "Em <b>Questionário</b>, responda as 8 perguntas de um funcionário. Depois, em <b>Avaliações</b>, preencha Desempenho e Diferencial e clique em <b>Concluir avaliação</b>."],
   ["RH: rh / rh123", "Em <b>RH › Ocorrências</b>, registre uma ocorrência e clique em <b>Validar</b>. Veja o desconto na Conduta do funcionário (clique no nome)."],
   ["Indicadores: indicadores / ind123", "Em <b>Resultado do setor</b>, abra um setor e lance faturamento e perdas. Os pontos (até 50 + 50) aparecem na hora."],
   ["RH, depois Gestão", "RH: <b>Classificação › Consolidar mês</b>. Gestão: <b>Aprovar resultado oficial</b>. Dezembro vira oficial e entra na urna."],
@@ -768,17 +770,18 @@ const ROTEIRO = [
   ["Marketing: marketing / mkt123", "Veja que o Marketing enxerga só os destaques já validados."],
   ["Administrador: vinicius / admin123", "Em <b>Administração › Testes do sistema</b>, os 16 cenários do manual devem aparecer com ✅. Para recomeçar do zero, use <b>Restaurar base</b>."]
 ];
-function abrirRoteiro() { abrirModal("Roteiro de teste", `<div class="card"><p class="muted" style="margin:0">Dados fictícios da Vila Romana. O que você lançar fica salvo só neste navegador. Anote o que quer mudar e envie ao Vinicius.</p></div>
+function abrirRoteiro() { abrirModal("Roteiro de teste", `<div class="card"><p class="muted" style="margin:0">Funcionários reais da Vila Romana com <b>notas simuladas</b> (não são avaliações de verdade). Faltas, ocorrências e desligamentos simulados aparecem só nos funcionários <b>TESTE</b>. O que você lançar fica salvo só neste navegador. Anote o que quer mudar e envie ao Vinicius.</p></div>
   ${ROTEIRO.map(([q, t], i) => `<div class="card" style="display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start;margin-bottom:10px"><b style="background:var(--verde);color:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center">${i + 1}</b><div><span class="tag" style="--c:#111">${q}</span><p style="margin:6px 0 0;font-size:14px">${t}</p></div></div>`).join("")}
   <div class="card"><h3>Usuários de teste</h3><div class="scroll"><table><thead><tr><th>Perfil</th><th>Usuário</th><th>Senha</th></tr></thead><tbody>
-  ${[["Gestão / Diretoria", "diretoria", "gestao123"], ["RH", "rh", "rh123"], ["Administrador", "vinicius", "admin123"], ["Gerentes", "messias · maria · felipe", "gerente123"], ["Líderes", "david (Açougue) · lucas (Hortifruti) · romana (Padaria) · carol (Frente de Caixa) · everson (Mercearia) · francisco (Frios) · kelly (Cereais) · zezinho · gabriel · jo · elis", "lider123"], ["Indicadores", "indicadores", "ind123"], ["Marketing", "marketing", "mkt123"]].map(([p, u, s]) => `<tr><td><b>${p}</b></td><td>${u}</td><td>${s}</td></tr>`).join("")}</tbody></table></div></div>
+  ${Object.keys(PERFIS).map(pf => { const us = S.usuarios.filter(u => u.perfil === pf); const dl = demoLogin(); const ent = Object.entries(dl).filter(([k, v]) => us.some(u => u.uid === v[0]));
+     return ent.length ? `<tr><td><b>${esc(PERFIS[pf].nome)}</b></td><td>${ent.map(([k, v]) => { const u = us.find(x => x.uid === v[0]); return `<b>${esc(k)}</b>${pf === "lider" || pf === "gerente" ? ` <span class="muted" style="margin:0">(${esc((u.setores || []).join(", "))})</span>` : ""}`; }).join("<br>")}</td><td>${esc(ent[0][1][1])}</td></tr>` : ""; }).join("")}</tbody></table></div></div>
   <button class="btn btn-full" data-act="fechar">Começar</button>`); }
 /* ---------- login ---------- */
 function renderLogin() {
   $("#topo").hidden = true; document.title = NOME_APP + " | SuperVille";
   const demo = Store.modo === "demo", grupos = ["admin", "rh", "gestao", "gerente", "lider", "indicadores", "marketing"];
   $("#app").innerHTML = `<div class="login"><div class="login-head">${logoHTML()}<b>${NOME_APP}</b><small>Reconhecer pessoas. Valorizar atitudes.</small></div>
-   <div class="login-body">${demo ? `<div class="banner neutro" style="font-size:13px">Versão de teste: dados fictícios da Vila Romana, salvos só neste navegador.</div>
+   <div class="login-body">${demo ? `<div class="banner neutro" style="font-size:13px">Versão de teste com os funcionários da Vila Romana e notas simuladas. Faltas, ocorrências e desligamentos simulados estão só nos funcionários marcados como TESTE. O que você lançar fica salvo só neste navegador.</div>
      <button class="btn btn-full preto" data-act="roteiro" type="button" style="margin-bottom:14px">Roteiro de teste e usuários · comece por aqui</button>
      <form id="fLoginDemo"><label>Usuário<input name="usuario" required autocomplete="username" autocapitalize="none" placeholder="Ex.: diretoria"></label><label>Senha<input type="password" name="senha" required autocomplete="current-password"></label><div class="dlg-err" id="loginErr"></div><button class="btn btn-full" type="submit">Entrar</button></form>` :
      `<form id="fLogin"><label>E-mail<input type="email" name="email" required autocomplete="username"></label><label>Senha<input type="password" name="senha" required autocomplete="current-password"></label><div class="dlg-err" id="loginErr"></div><button class="btn btn-full" type="submit">Entrar</button></form>`}</div></div>`;
@@ -870,7 +873,7 @@ document.addEventListener("input", e => {
 document.addEventListener("submit", async e => {
   e.preventDefault(); const fm = e.target, fd = Object.fromEntries(new FormData(fm)), id = fm.id, err = m => { const el = fm.querySelector(".dlg-err"); if (el) el.textContent = m; };
   try {
-    if (id === "fLoginDemo") { const u = DEMO_LOGIN[(fd.usuario || "").trim().toLowerCase()];
+    if (id === "fLoginDemo") { const u = demoLogin()[(fd.usuario || "").trim().toLowerCase()];
       if (!u || u[1] !== fd.senha) { $("#loginErr").textContent = "Usuário ou senha incorretos."; return; }
       Store.entrarDemo(u[0]); iniciarSessao(); return; }
     if (id === "fLogin") { try { await Store.entrar(fd.email.trim(), fd.senha); } catch (x) { $("#loginErr").textContent = "E-mail ou senha incorretos."; } return; }

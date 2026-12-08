@@ -92,12 +92,12 @@ Abra `.../superville-destaque/` (ou com `?demo` depois que o Firebase estiver li
 | RH | rh | rh123 |
 | Administrador | vinicius | admin123 |
 | Gerentes | messias, maria, felipe | gerente123 |
-| Líderes | david, lucas, zezinho, francisco, gabriel, carol, jo, elis, romana, kelly, everson | lider123 |
+| Líderes | david, lucas, zezinho, francisco, gabriel, carol, elis, romana, kelly, stella, everson | lider123 |
 | Indicadores | indicadores | ind123 |
 | Marketing | marketing | mkt123 |
 
 Esses acessos valem só para a versão de teste. No uso real, cada pessoa entra com e-mail e senha cadastrados no Firebase.
- A base tem 167 funcionários fictícios com a estrutura real da Vila Romana (setores, quantidade de pessoas e cargos), meses de jan a nov/2026 oficiais e dezembro em andamento (data de referência 08/12/2026, editável em Administração › Parâmetros).
+ A base de teste usa os **160 funcionários reais da Vila Romana** (nome, setor e cargo da lista do RH, sem salários) com **notas simuladas**, mais **12 funcionários TESTE** fictícios. Faltas, ocorrências, afastamentos e desligamentos simulados ficam só nos funcionários TESTE. Encarregados, supervisores e gerentes não concorrem: são os avaliadores. A data de admissão real ainda não foi informada (aparece como "não informada"). Meses de jan a nov/2026 estão oficiais e dezembro em andamento (data de referência 08/12/2026, editável em Administração › Parâmetros).
 Em **Administração › Testes do sistema** há 16 cenários do manual (empate resolvido por extras, empate total, férias, admissão recente, afastamento, acidentes, ocorrência em apuração, transferência, questionário, urna com 1º repetido, desligado e falta grave depois de indicado). Todos devem aparecer com ✅. **Restaurar base** volta tudo ao original.
 
 ## 6. Criar o Firebase
