@@ -334,7 +334,7 @@ function toast(t, tipo = "") { const e = $("#toast"); e.textContent = t; e.class
 
 /* ---------- camada de dados (Firebase ou demonstração) ---------- */
 const COLS = ["funcionarios", "eventos", "ocorrencias", "extras", "avaliacoes", "setorRes", "ciclos", "fotos", "auditoria", "cenarios", "usuarios"];
-const CHAVE_DEMO = "dsv_demo_v1";
+const CHAVE_DEMO = "dsv_demo_v2";   // mude quando a base de teste mudar: navegadores carregam a nova
 let S = null;
 const Store = {
   modo: "demo", perfil: null, _fb: null,
