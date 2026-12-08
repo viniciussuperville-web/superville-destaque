@@ -1,0 +1,44 @@
+rules_version = '2';
+// Destaque SuperVille — regras de segurança do Firestore
+// O perfil de cada pessoa fica em usuarios/{uid}: perfil (admin, rh, gestao, gerente, lider, indicadores, marketing), nome, loja, setores[]
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function logado() { return request.auth != null; }
+    function eu() { return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data; }
+    function p(x) { return logado() && eu().perfil == x; }
+    function algum(l) { return logado() && eu().perfil in l; }
+    function doSetor(s) { return algum(['admin', 'rh']) || (algum(['lider', 'gerente']) && s in eu().setores); }
+    // mês com resultado oficial não aceita mais alteração (só o administrador)
+    function mesAberto(m) { return !exists(/databases/$(database)/documents/ciclos/$(m)) || get(/databases/$(database)/documents/ciclos/$(m)).data.status != 'oficial'; }
+
+    match /usuarios/{uid} { allow read: if logado(); allow write: if p('admin'); }
+    match /config/{doc} {
+      allow read: if logado();
+      allow write: if p('admin') || (doc == 'urna' && algum(['rh', 'gestao']));
+    }
+    match /funcionarios/{id} { allow read: if logado() && !p('marketing'); allow write: if algum(['admin', 'rh']); }
+    match /eventos/{id}      { allow read: if logado() && !p('marketing'); allow write: if algum(['admin', 'rh']); }
+    match /ocorrencias/{id}  { allow read: if logado() && !p('marketing'); allow write: if algum(['admin', 'rh']) && mesAberto(request.resource.data.mes); }
+    match /extras/{id} {
+      allow read: if logado() && !p('marketing');
+      allow create: if algum(['admin', 'rh', 'lider', 'gerente']) && mesAberto(request.resource.data.mes);
+      allow update: if algum(['admin', 'rh']) && mesAberto(request.resource.data.mes);
+    }
+    match /avaliacoes/{id} {
+      allow read: if logado() && !p('marketing');
+      allow write: if mesAberto(request.resource.data.mes)
+        && doSetor(get(/databases/$(database)/documents/funcionarios/$(string(request.resource.data.mat))).data.setor);
+    }
+    match /setorRes/{id}   { allow read: if logado() && !p('marketing'); allow write: if algum(['admin', 'indicadores']) && mesAberto(request.resource.data.mes); }
+    // fechamento: RH consolida, Gestão aprova
+    match /ciclos/{m} {
+      allow read: if logado();
+      allow write: if p('admin')
+        || (p('rh') && request.resource.data.status in ['aberto', 'consolidado'])
+        || (p('gestao') && resource.data.status == 'consolidado' && request.resource.data.status in ['oficial', 'aberto']);
+    }
+    match /fotos/{dia}     { allow read: if logado(); allow create: if logado(); allow update, delete: if false; }
+    match /auditoria/{id}  { allow read: if algum(['admin', 'rh', 'gestao']); allow create: if logado(); allow update, delete: if false; }
+    match /cenarios/{id}   { allow read: if logado(); allow write: if p('admin'); }
+  }
+}
