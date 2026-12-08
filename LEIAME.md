@@ -84,7 +84,20 @@ Valores em R$ dos setores aparecem só para gestores, com o botão **Mostrar/Ocu
 
 ## 5. Testar em modo demonstração
 
-Abra `.../superville-destaque/?demo` e escolha o perfil na tela de entrada. A base tem 167 funcionários fictícios com a estrutura real da Vila Romana (setores, quantidade de pessoas e cargos), meses de jan a nov/2026 oficiais e dezembro em andamento (data de referência 08/12/2026, editável em Administração › Parâmetros).
+Abra `.../superville-destaque/` (ou com `?demo` depois que o Firebase estiver ligado) e entre com usuário e senha de teste. O botão **Roteiro de teste e usuários** na entrada mostra o que testar e os acessos:
+
+| Perfil | Usuário | Senha |
+|---|---|---|
+| Gestão / Diretoria | diretoria | gestao123 |
+| RH | rh | rh123 |
+| Administrador | vinicius | admin123 |
+| Gerentes | messias, maria, felipe | gerente123 |
+| Líderes | david, lucas, zezinho, francisco, gabriel, carol, jo, elis, romana, kelly, everson | lider123 |
+| Indicadores | indicadores | ind123 |
+| Marketing | marketing | mkt123 |
+
+Esses acessos valem só para a versão de teste. No uso real, cada pessoa entra com e-mail e senha cadastrados no Firebase.
+ A base tem 167 funcionários fictícios com a estrutura real da Vila Romana (setores, quantidade de pessoas e cargos), meses de jan a nov/2026 oficiais e dezembro em andamento (data de referência 08/12/2026, editável em Administração › Parâmetros).
 Em **Administração › Testes do sistema** há 16 cenários do manual (empate resolvido por extras, empate total, férias, admissão recente, afastamento, acidentes, ocorrência em apuração, transferência, questionário, urna com 1º repetido, desligado e falta grave depois de indicado). Todos devem aparecer com ✅. **Restaurar base** volta tudo ao original.
 
 ## 6. Criar o Firebase

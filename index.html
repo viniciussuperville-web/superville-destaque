@@ -156,7 +156,16 @@ svg text{font-family:Montserrat,Arial,sans-serif}
 // Enquanto apiKey estiver vazio, o sistema roda em MODO DEMONSTRAÇÃO (dados fictícios, só neste navegador).
 // Para treinar sem mexer nos dados reais, abra o endereço com ?demo no final.
 const FIREBASE_CONFIG = { apiKey: "", authDomain: "", projectId: "", storageBucket: "", messagingSenderId: "", appId: "" };
-const VERSAO_APP = "2026.12.08-2";
+const VERSAO_APP = "2026.12.08-3";
+// Usuários do MODO DEMONSTRAÇÃO (versão de teste). No uso real, cada pessoa entra com e-mail e senha do Firebase.
+const DEMO_LOGIN = {
+  vinicius: ["admin", "admin123"], rh: ["rh", "rh123"], diretoria: ["gestao", "gestao123"],
+  messias: ["ger-messias", "gerente123"], maria: ["ger-maria", "gerente123"], felipe: ["ger-felipe", "gerente123"],
+  david: ["lid-david", "lider123"], lucas: ["lid-lucas", "lider123"], zezinho: ["lid-zezinho", "lider123"], francisco: ["lid-francisco", "lider123"],
+  gabriel: ["lid-gabriel", "lider123"], carol: ["lid-carol", "lider123"], jo: ["lid-jo", "lider123"], elis: ["lid-elis", "lider123"],
+  romana: ["lid-romana", "lider123"], kelly: ["lid-kelly", "lider123"], everson: ["lid-everson", "lider123"],
+  indicadores: ["ind", "ind123"], marketing: ["mkt", "mkt123"]
+};
 const BASE_DEMO = "base-demo.json";                 // base fictícia usada no modo demonstração
 const NOME_APP = "Destaque SuperVille";
 
@@ -749,28 +758,29 @@ function vAdmin() {
 }
 
 const ROTEIRO = [
-  ["Gestão / Diretoria", "Abra o <b>Painel</b>: dezembro está em acompanhamento (provisório). Troque a <b>Competência</b> para novembro e veja o resultado oficial."],
+  ["Gestão: diretoria / gestao123", "Abra o <b>Painel</b>: dezembro está em acompanhamento (provisório). Troque a <b>Competência</b> para novembro e veja o resultado oficial."],
   ["Gestão / Diretoria", "Em <b>Classificação</b>, veja o ranking por setor, o ranking geral, os cinco pilares de um funcionário e a <b>Evolução diária</b> de dezembro."],
-  ["Líder (David — Açougue)", "Em <b>Questionário</b>, responda as 8 perguntas de um funcionário. Depois, em <b>Avaliações</b>, preencha Desempenho e Diferencial e clique em <b>Concluir avaliação</b>."],
-  ["RH", "Em <b>RH › Ocorrências</b>, registre uma ocorrência e clique em <b>Validar</b>. Veja o desconto na Conduta do funcionário (clique no nome)."],
-  ["Responsável por indicadores", "Em <b>Resultado do setor</b>, abra um setor e lance faturamento e perdas. Os pontos (até 50 + 50) aparecem na hora."],
+  ["Líder: david / lider123 (Açougue)", "Em <b>Questionário</b>, responda as 8 perguntas de um funcionário. Depois, em <b>Avaliações</b>, preencha Desempenho e Diferencial e clique em <b>Concluir avaliação</b>."],
+  ["RH: rh / rh123", "Em <b>RH › Ocorrências</b>, registre uma ocorrência e clique em <b>Validar</b>. Veja o desconto na Conduta do funcionário (clique no nome)."],
+  ["Indicadores: indicadores / ind123", "Em <b>Resultado do setor</b>, abra um setor e lance faturamento e perdas. Os pontos (até 50 + 50) aparecem na hora."],
   ["RH, depois Gestão", "RH: <b>Classificação › Consolidar mês</b>. Gestão: <b>Aprovar resultado oficial</b>. Dezembro vira oficial e entra na urna."],
   ["Gestão ou RH", "Em <b>Destaques e urna</b>, veja os Destaques do Mês, a indicação para a urna e o Destaque do Ano. O RH valida os aptos, gera a lista e a Gestão registra o sorteio."],
-  ["Marketing", "Veja que o Marketing enxerga só os destaques já validados."],
-  ["Administrador", "Em <b>Administração › Testes do sistema</b>, os 16 cenários do manual devem aparecer com ✅. Para recomeçar do zero, use <b>Restaurar base</b>."]
+  ["Marketing: marketing / mkt123", "Veja que o Marketing enxerga só os destaques já validados."],
+  ["Administrador: vinicius / admin123", "Em <b>Administração › Testes do sistema</b>, os 16 cenários do manual devem aparecer com ✅. Para recomeçar do zero, use <b>Restaurar base</b>."]
 ];
 function abrirRoteiro() { abrirModal("Roteiro de teste", `<div class="card"><p class="muted" style="margin:0">Dados fictícios da Vila Romana. O que você lançar fica salvo só neste navegador. Anote o que quer mudar e envie ao Vinicius.</p></div>
   ${ROTEIRO.map(([q, t], i) => `<div class="card" style="display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start;margin-bottom:10px"><b style="background:var(--verde);color:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center">${i + 1}</b><div><span class="tag" style="--c:#111">${q}</span><p style="margin:6px 0 0;font-size:14px">${t}</p></div></div>`).join("")}
+  <div class="card"><h3>Usuários de teste</h3><div class="scroll"><table><thead><tr><th>Perfil</th><th>Usuário</th><th>Senha</th></tr></thead><tbody>
+  ${[["Gestão / Diretoria", "diretoria", "gestao123"], ["RH", "rh", "rh123"], ["Administrador", "vinicius", "admin123"], ["Gerentes", "messias · maria · felipe", "gerente123"], ["Líderes", "david (Açougue) · lucas (Hortifruti) · romana (Padaria) · carol (Frente de Caixa) · everson (Mercearia) · francisco (Frios) · kelly (Cereais) · zezinho · gabriel · jo · elis", "lider123"], ["Indicadores", "indicadores", "ind123"], ["Marketing", "marketing", "mkt123"]].map(([p, u, s]) => `<tr><td><b>${p}</b></td><td>${u}</td><td>${s}</td></tr>`).join("")}</tbody></table></div></div>
   <button class="btn btn-full" data-act="fechar">Começar</button>`); }
 /* ---------- login ---------- */
 function renderLogin() {
   $("#topo").hidden = true; document.title = NOME_APP + " | SuperVille";
   const demo = Store.modo === "demo", grupos = ["admin", "rh", "gestao", "gerente", "lider", "indicadores", "marketing"];
   $("#app").innerHTML = `<div class="login"><div class="login-head">${logoHTML()}<b>${NOME_APP}</b><small>Reconhecer pessoas. Valorizar atitudes.</small></div>
-   <div class="login-body">${demo ? `<div class="banner neutro" style="font-size:13px">Modo demonstração: dados fictícios da Vila Romana, salvos só neste navegador. Para usar de verdade, preencha o FIREBASE_CONFIG.</div>
-     <button class="btn btn-full preto" data-act="roteiro" style="margin-bottom:14px">Roteiro de teste · comece por aqui</button><p class="muted">Entrar como:</p><div class="lista-dem">${grupos.map(g => { const us = S.usuarios.filter(u => u.perfil === g);
-       return us.length === 1 ? `<button class="btn-sec btn-full" data-act="demo" data-uid="${us[0].uid}">${esc(PERFIS[g].nome)} · ${esc(us[0].nome)}</button>`
-       : `<label style="margin:0">${esc(PERFIS[g].nome)}<select data-act-change="demo"><option value="">Escolha…</option>${us.map(u => `<option value="${u.uid}">${esc(u.nome)} — ${esc((u.setores || []).join(", "))}</option>`).join("")}</select></label>`; }).join("")}</div>` :
+   <div class="login-body">${demo ? `<div class="banner neutro" style="font-size:13px">Versão de teste: dados fictícios da Vila Romana, salvos só neste navegador.</div>
+     <button class="btn btn-full preto" data-act="roteiro" type="button" style="margin-bottom:14px">Roteiro de teste e usuários · comece por aqui</button>
+     <form id="fLoginDemo"><label>Usuário<input name="usuario" required autocomplete="username" autocapitalize="none" placeholder="Ex.: diretoria"></label><label>Senha<input type="password" name="senha" required autocomplete="current-password"></label><div class="dlg-err" id="loginErr"></div><button class="btn btn-full" type="submit">Entrar</button></form>` :
      `<form id="fLogin"><label>E-mail<input type="email" name="email" required autocomplete="username"></label><label>Senha<input type="password" name="senha" required autocomplete="current-password"></label><div class="dlg-err" id="loginErr"></div><button class="btn btn-full" type="submit">Entrar</button></form>`}</div></div>`;
 }
 function iniciarSessao() {
@@ -860,6 +870,9 @@ document.addEventListener("input", e => {
 document.addEventListener("submit", async e => {
   e.preventDefault(); const fm = e.target, fd = Object.fromEntries(new FormData(fm)), id = fm.id, err = m => { const el = fm.querySelector(".dlg-err"); if (el) el.textContent = m; };
   try {
+    if (id === "fLoginDemo") { const u = DEMO_LOGIN[(fd.usuario || "").trim().toLowerCase()];
+      if (!u || u[1] !== fd.senha) { $("#loginErr").textContent = "Usuário ou senha incorretos."; return; }
+      Store.entrarDemo(u[0]); iniciarSessao(); return; }
     if (id === "fLogin") { try { await Store.entrar(fd.email.trim(), fd.senha); } catch (x) { $("#loginErr").textContent = "E-mail ou senha incorretos."; } return; }
     if (id === "fAval") {
       const mat = +fm.dataset.mat, st = e.submitter?.dataset.v || "rascunho", a = S.avaliacoes.find(x => x.mat === mat && x.mes === mes);
